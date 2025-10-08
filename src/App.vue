@@ -3,10 +3,7 @@ import { computed, onMounted, shallowRef } from 'vue';
 import { getStations, searchByTag } from "./idb.js";
 import StationsPages from './components/StationsPages.vue';
 import type { Station } from './types.js';
-// import SearchResult from './components/SearchResult.vue';
 
-/// TODO 
-/// PAGES should start with 1 with any content and disappear if no stations found
 const stations = shallowRef<Station[]>([]);
 const displayedRecord = shallowRef<number>(0);
 const searchField = shallowRef<string>("");
@@ -19,7 +16,6 @@ onMounted(async () => {
 });
 
 async function search(search_value: string) {
-  // console.log(searchField);
   if (search_value == "") {
     stations.value = await getStations();
     return;
@@ -57,14 +53,70 @@ function nextPage(): void {
   </header>
 
   <main>
-    <h1>Radiostations search</h1>
-    <h3>Type in tags you'd like to look for, separated by commas</h3>
-    <input v-model="searchField" type="text">
-    <button @click="search(searchField)">Search by tags</button>
-    <StationsPages @next="nextPage" @previous="previousPage"
-      :stations="stations.slice(displayedRecord, displayedRecord + 10)" :number-of-stations="stations.length" />
-    <div v-if="(stations.length > 0)">{{ currentPage }} / {{ pages }}</div>
+    <div class="container">
+      <h1>Radiostations search</h1>
+      <h3>Type in tags you'd like to look for, separated by commas</h3>
+      <input class="search-bar" v-model="searchField" type="text">
+      <button @click="search(searchField)">Search by tags</button>
+      <StationsPages @next="nextPage" @previous="previousPage"
+        :stations="stations.slice(displayedRecord, displayedRecord + 10)" :number-of-stations="stations.length"
+        :pages="pages" :current_page="currentPage" />
+    </div>
   </main>
+
 </template>
 
-<style scoped></style>
+<style scoped>
+.search-bar {
+  /* height: 3em; */
+  width: 90%;
+  align-self: center;
+  font-size: 2em;
+  border-radius: 15px;
+  padding: 0ch 1ch;
+}
+
+h1,
+h3 {
+  text-align: center;
+  margin: 0.5em 0.5em;
+
+}
+
+h1 {
+  font-size: 2.2em;
+  font-weight: bold;
+}
+
+h3 {
+  font-size: 1em;
+  margin: 0 1em 1em;
+
+}
+
+button {
+  align-self: center;
+  margin: 1ch 0;
+  width: 90%;
+  padding: 0.2em;
+  border: 0px solid transparent;
+  border-radius: 15px;
+  background-color: #444444;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: var(--color-highlight);
+}
+
+button:active {
+  background-color: #666666
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  /* padding: 3ch; */
+
+  border-radius: 15px;
+  background-color: #222222;
+}
+</style>
